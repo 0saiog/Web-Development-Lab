@@ -1,0 +1,179 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-start: #f7f8fc;
+    --bg-end: #e7eaf6;
+    --card: #0b0b0d;
+    --screen: #1c1c1e;
+    --key-number: #333336;
+    --key-function: #a5a5a5;
+    --key-operator: #ff9f0a;
+    --text: #ffffff;
+    --muted: #6b7280;
+    --radius-card: 32px;
+    --radius-key: 50%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: #111827;
+    background: radial-gradient(circle at 15% 10%, #ffffff 0%, var(--bg-start) 45%, var(--bg-end) 100%);
+}
+
+.page {
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+}
+
+.page__title {
+    margin: 0 0 6px;
+    font-size: 22px;
+    letter-spacing: -0.2px;
+}
+
+.page__subtitle {
+    margin: 0 0 24px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+}
+
+.page__hint {
+    margin: 18px 0 0;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.calculator {
+    background-color: var(--card);
+    border-radius: var(--radius-card);
+    padding: 20px 16px 22px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35), 0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+.calculator__top {
+    padding: 6px 8px 18px;
+}
+
+.calculator__brand {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #d1d5db;
+    text-align: center;
+    letter-spacing: 0.4px;
+}
+
+.calculator__display {
+    display: block;
+    margin-top: 14px;
+    padding: 18px 14px;
+    border-radius: 12px;
+    background-color: var(--screen);
+    color: var(--text);
+    font-size: clamp(30px, 9vw, 40px);
+    font-weight: 300;
+    text-align: right;
+    line-height: 1.1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition: color 0.15s ease;
+}
+
+.calculator__display.is-error {
+    color: #ff453a;
+}
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.key {
+    aspect-ratio: 1 / 1;
+    border: none;
+    border-radius: var(--radius-key);
+    font-family: inherit;
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--text);
+    background-color: var(--key-number);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.08s ease, filter 0.15s ease, background-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.key:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+.key:hover {
+    filter: brightness(1.18);
+}
+
+.key:active {
+    transform: scale(0.94);
+    filter: brightness(1.3);
+}
+
+.key--function {
+    color: #0b0b0d;
+    background-color: var(--key-function);
+    font-size: 19px;
+}
+
+.key--operator {
+    background-color: var(--key-operator);
+    font-size: 24px;
+}
+
+.key--operator.is-selected {
+    background-color: #ffffff;
+    color: var(--key-operator);
+}
+
+.key--wide {
+    grid-column: span 2;
+    aspect-ratio: auto;
+    border-radius: 999px;
+    justify-content: flex-start;
+    padding-left: 30px;
+}
+
+@media (max-width: 380px) {
+    .calculator {
+        padding: 16px 12px 18px;
+    }
+
+    .keypad {
+        gap: 8px;
+    }
+
+    .key {
+        font-size: 19px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .key {
+        transition: none;
+    }
+}

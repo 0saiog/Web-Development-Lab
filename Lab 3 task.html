@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 3 - My Interactive Calculator</title>
+    <link rel="stylesheet" href="Lab 3 task.css">
+</head>
+<body>
+    <main class="page">
+        <h1 class="page__title">My Interactive Calculator</h1>
+        <p class="page__subtitle">CSE343 &mdash; Lab 3 &mdash; DOM, Events &amp; Functions</p>
+
+        <section class="calculator" aria-label="Calculator">
+            <div class="calculator__top">
+                <h2 class="calculator__brand">iOS Calculator</h2>
+                <output id="display" class="calculator__display" aria-live="polite">0</output>
+            </div>
+
+            <div class="keypad" id="keypad">
+                <button type="button" class="key key--function" data-action="clear">AC</button>
+                <button type="button" class="key key--function" data-action="double-zero">00</button>
+                <button type="button" class="key key--function" data-action="percent">%</button>
+                <button type="button" class="key key--operator" data-operator="divide" aria-label="Divide">&divide;</button>
+
+                <button type="button" class="key key--number" data-digit="7">7</button>
+                <button type="button" class="key key--number" data-digit="8">8</button>
+                <button type="button" class="key key--number" data-digit="9">9</button>
+                <button type="button" class="key key--operator" data-operator="multiply" aria-label="Multiply">&times;</button>
+
+                <button type="button" class="key key--number" data-digit="4">4</button>
+                <button type="button" class="key key--number" data-digit="5">5</button>
+                <button type="button" class="key key--number" data-digit="6">6</button>
+                <button type="button" class="key key--operator" data-operator="subtract" aria-label="Subtract">&minus;</button>
+
+                <button type="button" class="key key--number" data-digit="1">1</button>
+                <button type="button" class="key key--number" data-digit="2">2</button>
+                <button type="button" class="key key--number" data-digit="3">3</button>
+                <button type="button" class="key key--operator" data-operator="add" aria-label="Add">+</button>
+
+                <button type="button" class="key key--number key--wide" data-digit="0">0</button>
+                <button type="button" class="key key--number" data-action="decimal" aria-label="Decimal point">.</button>
+                <button type="button" class="key key--operator" data-action="equals" aria-label="Equals">=</button>
+            </div>
+        </section>
+
+        <p class="page__hint">Keyboard: digits, + &minus; * /, Enter to solve, Esc to clear.</p>
+    </main>
+
+    <script src="Lab 3 task.js"></script>
+</body>
+</html>
