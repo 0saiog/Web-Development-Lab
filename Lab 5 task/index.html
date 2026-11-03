@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 5 - Movie Watchlist</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="page">
+        <div id="root"></div>
+        <noscript>This app needs JavaScript enabled to run.</noscript>
+    </main>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script id="app-source" type="text/plain">
+        const { useState, useEffect } = React;
+
+        const STORAGE_KEY = "cse343-lab5-movies";
+        const MAX_RATING = 5;
+
+        function clampRating(value) {
+            const rating = Number(value);
+
+            if (!Number.isFinite(rating)) {
+                return 0;
+            }
+
+            return Math.min(MAX_RATING, Math.max(0, Math.round(rating)));
+        }
+
+        function createId() {
+            if (window.crypto && typeof window.crypto.randomUUID === "function") {
+                return window.crypto.randomUUID();
+            }
+
+            return "movie-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+        }
+
+        function createMovie(title) {
+            return {
+                id: createId(),
+                title: title,
+                rating: 0,
+                review: ""
+            };
+        }
+
+        function loadMovies() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+
+                if (!raw) {
+                    return [];
+                }
+
+                const parsed = JSON.parse(raw);
+
+                if (!Array.isArray(parsed)) {
+                    return [];
+                }
+
+                return parsed
+                    .filter((movie) => movie && typeof movie.title === "string" && movie.title.trim())
+                    .map((movie) => ({
+                        id: typeof movie.id === "string" && movie.id ? movie.id : createId(),
+                        title: movie.title.trim(),
+                        rating: clampRating(movie.rating),
+                        review: typeof movie.review === "string" ? movie.review : ""
+                    }));
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function AddMovieForm({ title, onTitleChange, onAdd }) {
+            const canAdd = title.trim().length > 0;
+
+            return (
+                <form className="add-movie" onSubmit={onAdd}>
+                    <label className="sr-only" htmlFor="movie-title">Movie title</label>
+                    <input
+                        id="movie-title"
+                        className="add-movie__input"
+                        type="text"
+                        value={title}
+                        onChange={(event) => onTitleChange(event.target.value)}
+                        placeholder="Add a movie you watched..."
+                        maxLength={100}
+                        autoComplete="off"
+                    />
+                    <button className="btn btn--primary" type="submit" disabled={!canAdd}>
+                        Add movie
+                    </button>
+                </form>
+            );
+        }
+
+        function StarRating({ movie, onRate }) {
+            return (
+                <div className="rating">
+                    <div className="rating__stars" role="group" aria-label={"Rate " + movie.title}>
+                        {Array.from({ length: MAX_RATING }, (_, index) => {
+                            const value = index + 1;
+                            const active = value <= movie.rating;
+
+                            return (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    className={"star" + (active ? " is-active" : "")}
+                                    aria-label={"Rate " + value + " out of " + MAX_RATING}
+                                    aria-pressed={movie.rating === value}
+                                    title={movie.rating === value ? "Click again to clear rating" : "Rate " + value + " stars"}
+                                    onClick={() => onRate(movie.id, movie.rating === value ? 0 : value)}
+                                >
+                                    ★
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <p
+                        className={"rating__emoji" + (movie.rating === 0 ? " is-empty" : "")}
+                        aria-label={movie.rating === 0 ? "Not rated yet" : movie.rating + " out of 5 stars"}
+                    >
+                        {movie.rating > 0
+                            ? "⭐".repeat(movie.rating) + " " + movie.rating + "/5"
+                            : "No stars given yet"}
+                    </p>
+                </div>
+            );
+        }
+
+        function MovieCard({ movie, onRate, onReview, onRemove }) {
+            const [editing, setEditing] = useState(false);
+            const [draft, setDraft] = useState(movie.review);
+
+            useEffect(() => {
+                setDraft(movie.review);
+            }, [movie.review]);
+
+            function handleSubmit(event) {
+                event.preventDefault();
+                onReview(movie.id, draft);
+                setEditing(false);
+            }
+
+            function handleCancel() {
+                setDraft(movie.review);
+                setEditing(false);
+            }
+
+            const canSave = draft.trim().length > 0 || movie.review.length > 0;
+
+            return (
+                <article className="movie">
+                    <div className="movie__head">
+                        <h2 className="movie__title">{movie.title}</h2>
+                        <button
+                            type="button"
+                            className="movie__remove"
+                            aria-label={"Remove " + movie.title}
+                            title="Remove movie"
+                            onClick={() => onRemove(movie.id)}
+                        >
+                            ×
+                        </button>
+                    </div>
+
+                    <StarRating movie={movie} onRate={onRate} />
+
+                    <div className="review">
+                        {editing ? (
+                            <form className="review__form" onSubmit={handleSubmit}>
+                                <label className="review__label" htmlFor={"review-" + movie.id}>
+                                    Comment review
+                                </label>
+                                <textarea
+                                    id={"review-" + movie.id}
+                                    className="review__input"
+                                    value={draft}
+                                    onChange={(event) => setDraft(event.target.value)}
+                                    placeholder="What did you think about this movie?"
+                                    rows={3}
+                                    maxLength={280}
+                                ></textarea>
+                                <div className="review__actions">
+                                    <button className="btn btn--primary btn--small" type="submit" disabled={!canSave}>
+                                        Save review
+                                    </button>
+                                    <button className="btn btn--ghost btn--small" type="button" onClick={handleCancel}>
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
+                            <div className="review__saved">
+                                <p className={"review__text" + (movie.review ? "" : " is-empty")}>
+                                    {movie.review ? "“" + movie.review + "”" : "No review yet."}
+                                </p>
+                                <button className="review__toggle" type="button" onClick={() => setEditing(true)}>
+                                    {movie.review ? "Edit review" : "Add review"}
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </article>
+            );
+        }
+
+        function MovieList({ movies, onRate, onReview, onRemove }) {
+            if (movies.length === 0) {
+                return (
+                    <div className="empty">
+                        <span className="empty__icon" aria-hidden="true">🎬</span>
+                        <p className="empty__title">Your watchlist is empty</p>
+                        <p className="empty__text">Add the first movie you watched to start rating and reviewing.</p>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="movie-grid">
+                    {movies.map((movie) => (
+                        <MovieCard
+                            key={movie.id}
+                            movie={movie}
+                            onRate={onRate}
+                            onReview={onReview}
+                            onRemove={onRemove}
+                        />
+                    ))}
+                </div>
+            );
+        }
+
+        function App() {
+            const [movies, setMovies] = useState(loadMovies);
+            const [title, setTitle] = useState("");
+
+            useEffect(() => {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
+                } catch (error) {
+                    /* Storage can be unavailable in private mode. */
+                }
+            }, [movies]);
+
+            const totalStars = movies.reduce((sum, movie) => sum + movie.rating, 0);
+            const ratedMovies = movies.filter((movie) => movie.rating > 0).length;
+
+            function addMovie(event) {
+                event.preventDefault();
+                const clean = title.trim();
+
+                if (!clean) {
+                    return;
+                }
+
+                setMovies((current) => [createMovie(clean), ...current]);
+                setTitle("");
+            }
+
+            function removeMovie(id) {
+                setMovies((current) => current.filter((movie) => movie.id !== id));
+            }
+
+            function rateMovie(id, rating) {
+                setMovies((current) =>
+                    current.map((movie) =>
+                        movie.id === id ? { ...movie, rating: clampRating(rating) } : movie
+                    )
+                );
+            }
+
+            function reviewMovie(id, review) {
+                setMovies((current) =>
+                    current.map((movie) =>
+                        movie.id === id ? { ...movie, review: review.trim() } : movie
+                    )
+                );
+            }
+
+            return (
+                <div className="watchlist">
+                    <header className="hero">
+                        <div className="hero__copy">
+                            <p className="hero__eyebrow">CSE343 · Lab 5</p>
+                            <h1 className="hero__title">Movie Watchlist</h1>
+                            <p className="hero__subtitle">Track the movies you watch, rate them, and save your review.</p>
+                        </div>
+                        <div className="hero__stats" aria-label="Watchlist summary">
+                            <span className="stat">
+                                <span className="stat__value">{movies.length}</span>
+                                <span className="stat__label">{movies.length === 1 ? "movie" : "movies"}</span>
+                            </span>
+                            <span className="stat">
+                                <span className="stat__value">⭐ {totalStars}</span>
+                                <span className="stat__label">{totalStars === 1 ? "star given" : "stars given"}</span>
+                            </span>
+                            <span className="stat">
+                                <span className="stat__value">{ratedMovies}</span>
+                                <span className="stat__label">rated</span>
+                            </span>
+                        </div>
+                    </header>
+
+                    <AddMovieForm title={title} onTitleChange={setTitle} onAdd={addMovie} />
+
+                    <MovieList
+                        movies={movies}
+                        onRate={rateMovie}
+                        onReview={reviewMovie}
+                        onRemove={removeMovie}
+                    />
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+
+    <script>
+        (function () {
+            const source = document.getElementById("app-source").textContent;
+            const compiled = Babel.transform(source, {
+                presets: [["react", { runtime: "classic" }]]
+            }).code;
+            const script = document.createElement("script");
+            script.textContent = compiled;
+            document.body.appendChild(script);
+        })();
+    </script>
+</body>
+</html>
