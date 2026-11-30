@@ -1,0 +1,168 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f5f7;
+    color: #000000;
+}
+
+header {
+    padding: 40px 20px;
+    text-align: center;
+    color: #ffffff;
+    background-color: #000000;
+}
+
+header h1 {
+    margin: 0 0 5px;
+    font-size: 28px;
+}
+
+header p {
+    margin: 0 0 20px;
+    font-size: 14px;
+}
+
+nav a {
+    margin: 0 15px;
+    font-size: 14px;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+nav a:hover,
+nav a:focus-visible {
+    text-decoration: underline;
+}
+
+section {
+    padding: 60px 20px;
+    text-align: center;
+}
+
+section h2 {
+    margin-bottom: 30px;
+    font-size: 22px;
+    color: #000000;
+}
+
+#about-me p {
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+    color: #000000;
+}
+
+.projects-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.project-card {
+    display: inline-block;
+    width: 28%;
+    margin: 1%;
+    padding: 15px;
+    vertical-align: top;
+    text-align: left;
+    background-color: transparent;
+    border-top: 1px solid #cccccc;
+}
+
+.project-card h3 {
+    margin-top: 10px;
+    font-size: 16px;
+    color: #000000;
+}
+
+.project-card p {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #000000;
+}
+
+.project-card a {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #000000;
+    text-decoration: none;
+}
+
+.project-card a:hover,
+.project-card a:focus-visible {
+    text-decoration: underline;
+}
+
+.contact-form {
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.contact-form label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: #020202;
+}
+
+.contact-form input,
+.contact-form textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+    background-color: transparent;
+    border: 1px solid #dddddd;
+    box-sizing: border-box;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+}
+
+.contact-form button {
+    width: 100%;
+    padding: 12px;
+    color: #ffffff;
+    background-color: #000000;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.contact-form button:hover {
+    background-color: #222222;
+}
+
+.contact-form__status {
+    min-height: 1.2em;
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: #1d4ed8;
+}
+
+footer {
+    padding: 15px;
+    font-size: 12px;
+    color: #ffffff;
+    text-align: center;
+    background-color: #000000;
+}
+
+@media (max-width: 700px) {
+    .project-card {
+        display: block;
+        width: 100%;
+        margin: 12px 0;
+    }
+}
