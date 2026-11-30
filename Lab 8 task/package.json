@@ -1,9 +1,10 @@
 {
   "name": "lab-8-task",
   "version": "1.0.0",
-  "description": "",
+  "description": "Lab 8: Express REST API for posts and comments.",
   "main": "index.js",
   "scripts": {
+    "start": "node index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
