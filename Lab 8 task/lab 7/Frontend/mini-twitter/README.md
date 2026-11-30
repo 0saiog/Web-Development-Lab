@@ -1,16 +1,53 @@
-# React + Vite
+# Mini-Twitter (Lab 7)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A small React + Vite frontend for creating posts, viewing posts, and adding comments.
 
-Currently, two official plugins are available:
+It talks to the Lab 8 Express API, which must be running for posts and comments to load.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- List all posts
+- Create a new post with a title and content
+- Open a post to read its content and comments
+- Add a comment to a post
+- Loading and error states when the API is unreachable
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Requirements
 
-## Expanding the ESLint configuration
+- Node.js and npm
+- The Lab 8 Express API running at `http://localhost:3000`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run the backend
+
+From the repository root:
+
+```bash
+cd "Lab 8 task"
+npm install
+npm start
+```
+
+## Run the frontend
+
+```bash
+cd "Lab 8 task/lab 7/Frontend/mini-twitter"
+npm install
+npm run dev
+```
+
+Vite serves the app at the URL it prints (by default `http://localhost:5173`).
+
+## API URL
+
+The frontend uses `http://localhost:3000` by default. To point it at a different server, create a `.env` file in this folder:
+
+```bash
+VITE_API_URL=http://localhost:3000
+```
+
+## Scripts
+
+- `npm run dev` - start the Vite dev server
+- `npm run build` - build for production
+- `npm run preview` - preview the production build
+- `npm run lint` - run ESLint

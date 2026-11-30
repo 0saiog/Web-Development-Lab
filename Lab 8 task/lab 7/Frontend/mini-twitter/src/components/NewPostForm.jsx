@@ -6,34 +6,52 @@ const NewPostForm = ({ onCreatePost }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onCreatePost({ name, content });
+
+    if (!name.trim() || !content.trim()) {
+      return;
+    }
+
+    onCreatePost({ name: name.trim(), content: content.trim() });
     setName('');
     setContent('');
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ margin: '20px 0' }}>
-      <h3>Create a New Post</h3>
-      <div style={{ marginBottom: '10px' }}>
+    <form className="card form" onSubmit={handleSubmit}>
+      <h2 className="form__title">Create a New Post</h2>
+
+      <div className="form__field">
+        <label className="form__label" htmlFor="post-name">
+          Title
+        </label>
         <input
+          id="post-name"
+          className="form__input"
           type="text"
           placeholder="Title"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          style={{ width: '100%', padding: '8px' }}
         />
       </div>
-      <div style={{ marginBottom: '10px' }}>
+
+      <div className="form__field">
+        <label className="form__label" htmlFor="post-content">
+          Content
+        </label>
         <textarea
+          id="post-content"
+          className="form__input form__textarea"
           placeholder="What's on your mind?"
           value={content}
           onChange={(e) => setContent(e.target.value)}
           required
-          style={{ width: '100%', padding: '8px', minHeight: '80px' }}
         />
       </div>
-      <button type="submit">Post</button>
+
+      <button className="btn" type="submit">
+        Post
+      </button>
     </form>
   );
 };

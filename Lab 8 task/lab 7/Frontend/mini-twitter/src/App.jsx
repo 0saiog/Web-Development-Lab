@@ -5,36 +5,62 @@ import SinglePostView from './components/SinglePostView';
 import NewCommentForm from './components/NewCommentForm';
 import { getAllPosts, getPostDetails, createNewPost, createNewComment } from './api/api';
 
+const API_ERROR =
+  'Could not reach the API. Make sure the Lab 8 server is running on http://localhost:3000.';
+
 const App = () => {
   const [view, setView] = useState('LIST_VIEW'); // 'LIST_VIEW' or 'DETAIL_VIEW'
   const [posts, setPosts] = useState([]);
   const [selectedPostId, setSelectedPostId] = useState(null);
   const [selectedPost, setSelectedPost] = useState(null);
   const [comments, setComments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   // Load initial posts
   useEffect(() => {
+    let active = true;
+
     const loadPosts = async () => {
+      setLoading(true);
+      setError('');
+
       try {
         const data = await getAllPosts();
-        setPosts(data);
-      } catch (err) {
-        console.error("Failed to load posts", err);
+        if (active) {
+          setPosts(data);
+        }
+      } catch {
+        if (active) {
+          setError(API_ERROR);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
     };
+
     loadPosts();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Handler to select a post and switch to detail view
   const handleSelectPost = async (postId) => {
+    setError('');
+
     try {
-      setSelectedPostId(postId);
       const { post, comments } = await getPostDetails(postId);
+      setSelectedPostId(postId);
       setSelectedPost(post);
       setComments(comments);
       setView('DETAIL_VIEW');
     } catch (err) {
-      console.error("Failed to load post details", err);
+      setSelectedPostId(null);
+      setError(API_ERROR);
     }
   };
 
@@ -44,46 +70,69 @@ const App = () => {
     setSelectedPostId(null);
     setSelectedPost(null);
     setComments([]);
+    setError('');
   };
 
   // Handler to create a new post
   const handleCreatePost = async (newPostData) => {
+    setError('');
+
     try {
       await createNewPost(newPostData);
       // After creating, re-fetch all posts to update the list
       const data = await getAllPosts();
       setPosts(data);
     } catch (err) {
-      console.error("Failed to create post", err);
+      setError(API_ERROR);
     }
   };
 
   // Handler to create a new comment
   const handleCreateComment = async (newCommentData) => {
-    if (!selectedPostId) return;
+    if (!selectedPostId) {
+      return;
+    }
+
+    setError('');
+
     try {
       await createNewComment(selectedPostId, newCommentData);
       // After creating, re-fetch post details to update comments
       const { comments } = await getPostDetails(selectedPostId);
       setComments(comments);
     } catch (err) {
-      console.error("Failed to create comment", err);
+      setError(API_ERROR);
     }
   };
 
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
-      <h1>Mini-Twitter</h1>
-      {view === 'LIST_VIEW' ? (
+    <div className="app">
+      <header className="app__header">
+        <h1 className="app__title">Mini-Twitter</h1>
+        {view === 'DETAIL_VIEW' && (
+          <button type="button" className="app__back" onClick={handleBackToList}>
+            &larr; Back to Posts
+          </button>
+        )}
+      </header>
+
+      {error && (
+        <p className="app__error" role="alert">
+          {error}
+        </p>
+      )}
+
+      {loading ? (
+        <p className="app__status" role="status">
+          Loading posts...
+        </p>
+      ) : view === 'LIST_VIEW' ? (
         <>
           <NewPostForm onCreatePost={handleCreatePost} />
           <PostList posts={posts} onSelectPost={handleSelectPost} />
         </>
       ) : (
         <>
-          <button onClick={handleBackToList} style={{ marginBottom: '20px' }}>
-            &larr; Back to Posts
-          </button>
           <SinglePostView post={selectedPost} comments={comments} />
           <NewCommentForm onCreateComment={handleCreateComment} />
         </>

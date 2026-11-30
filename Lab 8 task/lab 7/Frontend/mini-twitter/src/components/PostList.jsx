@@ -2,15 +2,27 @@ import React from 'react';
 
 const PostList = ({ posts, onSelectPost }) => {
   return (
-    <div>
-      <h2>Posts</h2>
-      {posts.map(post => (
-        <div key={post.id} onClick={() => onSelectPost(post.id)} style={{ border: '1px solid #ccc', padding: '10px', margin: '10px 0', cursor: 'pointer' }}>
-          <h3>{post.name}</h3>
-          <p>{post.content}</p>
+    <section aria-labelledby="posts-title">
+      <h2 id="posts-title">Posts</h2>
+
+      {posts.length === 0 ? (
+        <p className="post-list__empty">No posts yet. Create the first one above.</p>
+      ) : (
+        <div className="post-list">
+          {posts.map((post) => (
+            <button
+              key={post.id}
+              type="button"
+              className="post-card"
+              onClick={() => onSelectPost(post.id)}
+            >
+              <span className="post-card__title">{post.name}</span>
+              <span className="post-card__content">{post.content}</span>
+            </button>
+          ))}
         </div>
-      ))}
-    </div>
+      )}
+    </section>
   );
 };
 

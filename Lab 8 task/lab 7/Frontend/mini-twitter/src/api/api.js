@@ -1,80 +1,40 @@
-const MOCK_SERVER_URL = "http://localhost:3000";
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
 
-export const getAllPosts = async () => {
-  try {
-    const response = await fetch(`${MOCK_SERVER_URL}/posts`);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch posts: ${response.status}`);
-    }
-    return await response.json();
-  } catch (error) {
-    console.error("Error in getAllPosts:", error);
-    return [];
+async function request(path, options) {
+  const response = await fetch(`${API_URL}${path}`, options);
+
+  if (!response.ok) {
+    throw new Error(`Request to ${path} failed with status ${response.status}`);
   }
-};
+
+  return response.json();
+}
+
+export const getAllPosts = () => request("/posts");
 
 export const getPostDetails = async (postId) => {
-  try {
-    const [postResponse, commentsResponse] = await Promise.all([
-      fetch(`${MOCK_SERVER_URL}/posts/${postId}`),
-      fetch(`${MOCK_SERVER_URL}/posts/${postId}/comments`)
-    ]);
+  const [post, comments] = await Promise.all([
+    request(`/posts/${postId}`),
+    request(`/posts/${postId}/comments`)
+  ]);
 
-    if (!postResponse.ok) {
-      throw new Error(`Failed to fetch post ${postId}: ${postResponse.status}`);
-    }
-    if (!commentsResponse.ok) {
-      throw new Error(`Failed to fetch comments for post ${postId}: ${commentsResponse.status}`);
-    }
-
-    const postData = await postResponse.json();
-    const commentsData = await commentsResponse.json();
-
-    return { post: postData, comments: commentsData };
-  } catch (error) {
-    console.error(`Error in getPostDetails for post ${postId}:`, error);
-    return { post: null, comments: [] };
-  }
+  return { post, comments };
 };
 
-export const createNewPost = async (newPostData) => {
-  try {
-    const response = await fetch(`${MOCK_SERVER_URL}/posts`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(newPostData)
-    });
+export const createNewPost = (newPostData) =>
+  request("/posts", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(newPostData)
+  });
 
-    if (!response.ok) {
-      throw new Error(`Failed to create post: ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error("Error in createNewPost:", error);
-    throw error;
-  }
-};
-
-export const createNewComment = async (postId, newCommentData) => {
-  try {
-    const response = await fetch(`${MOCK_SERVER_URL}/posts/${postId}/comments`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(newCommentData)
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to create comment: ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error(`Error in createNewComment for post ${postId}:`, error);
-    throw error;
-  }
-};
+export const createNewComment = (postId, newCommentData) =>
+  request(`/posts/${postId}/comments`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(newCommentData)
+  });

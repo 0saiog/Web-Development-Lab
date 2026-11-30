@@ -5,23 +5,36 @@ const NewCommentForm = ({ onCreateComment }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onCreateComment({ comment });
+
+    if (!comment.trim()) {
+      return;
+    }
+
+    onCreateComment({ comment: comment.trim() });
     setComment('');
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ marginTop: '20px' }}>
-      <h4>Add a Comment</h4>
-      <div style={{ marginBottom: '10px' }}>
+    <form className="card form" onSubmit={handleSubmit}>
+      <h3 className="form__title">Add a Comment</h3>
+
+      <div className="form__field">
+        <label className="form__label" htmlFor="new-comment">
+          Comment
+        </label>
         <textarea
+          id="new-comment"
+          className="form__input form__textarea"
           placeholder="Your comment"
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           required
-          style={{ width: '100%', padding: '8px', minHeight: '60px' }}
         />
       </div>
-      <button type="submit">Add Comment</button>
+
+      <button className="btn" type="submit">
+        Add Comment
+      </button>
     </form>
   );
 };

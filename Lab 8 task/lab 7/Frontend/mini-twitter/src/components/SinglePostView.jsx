@@ -3,16 +3,16 @@ import CommentList from './CommentList';
 
 const SinglePostView = ({ post, comments }) => {
   if (!post) {
-    return <div>Loading post...</div>;
+    return <p className="app__status">Loading post...</p>;
   }
 
   return (
-    <div>
+    <article className="post-view">
       <h2>{post.name}</h2>
       <p>{post.content}</p>
       <hr />
       <CommentList comments={comments} />
-    </div>
+    </article>
   );
 };
 
