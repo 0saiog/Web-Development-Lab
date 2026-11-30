@@ -1,4 +1,4 @@
-# Web-Development-
+# Web-Development-Lab
 
 CSE343 - Web Development course at ASU engineering.
 
@@ -7,14 +7,23 @@ CSE343 - Web Development course at ASU engineering.
 | Lab | Folder | Description |
 | --- | --- | --- |
 | Lab 2 | [Lab 2 task/](Lab%202%20task/Lab%202%20task.html) | Personal portfolio page built with semantic HTML and CSS (About, Projects, Contact). |
-| Lab 3 & 4 | [Lab 3 & 4 task/](Lab%203%20%26%204%20task/) | Lab 3: iOS-style interactive calculator with keyboard support. Lab 4: Todo app with filters, inline editing, and localStorage persistence. |
+| Lab 3 & 4 | [Lab 3 & 4 task/](Lab%203%20%26%204%20task/) | Lab 3: interactive calculator with keyboard support. Lab 4: todo app with filters, inline editing, and localStorage persistence. |
 | Lab 5 | [Lab 5 task/](Lab%205%20task/index.html) | Movie Watchlist built with React: add and remove movies, star ratings, comment reviews, and emoji star summaries. |
 | Lab 7 | [Lab 8 task/lab 7/Frontend/mini-twitter/](Lab%208%20task/lab%207/Frontend/mini-twitter/) | Mini Twitter frontend built with React and Vite: create posts, view posts, and add comments. |
-| Lab 8 | [Lab 8 task/](Lab%208%20task/Lab%208%20task.js) | Express REST API for posts and comments, with CORS and JSON body parsing. |
+| Lab 8 | [Lab 8 task/](Lab%208%20task/index.js) | Express REST API for posts and comments, with CORS, validation, and JSON body parsing. |
+
+## Prerequisites
+
+- A modern browser for Labs 2-5.
+- Python 3 (or any static file server) to serve the static labs.
+- Node.js 18+ and npm for Labs 7 and 8.
+- An internet connection for Lab 5, which loads React, ReactDOM, and Babel from a CDN.
 
 ## Running
 
-Open the HTML file for a lab directly in a browser, or serve the repository statically:
+### Static labs (2, 3, 4, 5)
+
+Serve the repository statically:
 
 ```bash
 python -m http.server 8000
@@ -29,12 +38,76 @@ Then visit:
 
 Lab 5 loads React, ReactDOM, and Babel from a CDN, so an internet connection is required the first time it is opened.
 
-Lab 8 is an Express server. Install its dependencies and start it with:
+### Lab 7 - Mini Twitter frontend
+
+Lab 7 talks to the Lab 8 API, so start Lab 8 first.
+
+```bash
+cd "Lab 8 task/lab 7/Frontend/mini-twitter"
+npm install
+npm run dev
+```
+
+Vite serves the app at the URL it prints (by default `http://localhost:5173`).
+
+To point the frontend at a different API, create a `.env` file in that folder:
+
+```bash
+VITE_API_URL=http://localhost:3000
+```
+
+### Lab 8 - Express API
 
 ```bash
 cd "Lab 8 task"
 npm install
-node "Lab 8 task.js"
+npm start
 ```
 
-The API then runs at `http://localhost:3000` (`GET /`, `GET/POST /posts`, `GET /posts/:id`, `GET/POST /posts/:id/comments`).
+The server runs at `http://localhost:3000`. Set the `PORT` environment variable to use a different port.
+
+## Lab 8 API
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/` | Health message |
+| GET | `/posts` | List all posts |
+| POST | `/posts` | Create a post with `{ "name": "...", "content": "..." }` |
+| GET | `/posts/:id` | Get a single post |
+| GET | `/posts/:id/comments` | List a post's comments |
+| POST | `/posts/:id/comments` | Add a comment with `{ "comment": "..." }` |
+
+Invalid or incomplete request bodies return `400`. Unknown post IDs return `404`.
+
+## Project structure
+
+```text
+.
+├── Lab 2 task/
+│   ├── Lab 2 task.html
+│   └── Lab 2 task.css
+├── Lab 3 & 4 task/
+│   ├── Lab 3 task.html
+│   ├── Lab 3 task.css
+│   ├── Lab 3 task.js
+│   ├── Lab 4 task.html
+│   ├── Lab 4 task.css
+│   └── Lab 4 task.js
+├── Lab 5 task/
+│   ├── index.html
+│   └── styles.css
+├── Lab 8 task/
+│   ├── index.js
+│   ├── package.json
+│   └── lab 7/Frontend/mini-twitter/
+├── .editorconfig
+├── .gitignore
+└── README.md
+```
+
+## Notes
+
+- Lab 4 saves todos under the `cse343-lab4-todos` localStorage key.
+- Lab 5 saves movies under the `cse343-lab5-movies` localStorage key.
+- Lab 8 stores posts and comments in memory, so data resets when the server restarts.
+- Lab 7 requires the Lab 8 server to be running to load or create posts.
