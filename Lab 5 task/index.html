@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lab 5: a React movie watchlist with star ratings, reviews, and localStorage persistence.">
     <title>Lab 5 - Movie Watchlist</title>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -292,7 +293,7 @@
                             <h1 className="hero__title">Movie Watchlist</h1>
                             <p className="hero__subtitle">life is good.</p>
                         </div>
-                        <div className="hero__stats" aria-label="Watchlist summary">
+                        <div className="hero__stats" aria-label="Watchlist summary" aria-live="polite">
                             <span className="stat">
                                 <span className="stat__value">{movies.length}</span>
                                 <span className="stat__label">{movies.length === 1 ? "movie" : "movies"}</span>

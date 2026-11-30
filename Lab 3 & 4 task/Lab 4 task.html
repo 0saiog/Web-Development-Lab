@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lab 4: a todo app with filters, inline editing, and localStorage persistence.">
     <title>Lab 4 - Todo App</title>
     <link rel="stylesheet" href="Lab 4 task.css">
 </head>
@@ -36,13 +37,15 @@
             <p id="empty-state" class="todo__empty" hidden>Nothing here yet &mdash; add your first task.</p>
 
             <footer class="todo__footer">
-                <span id="items-left" class="todo__count">0 items left</span>
+                <span id="items-left" class="todo__count" aria-live="polite">0 items left</span>
                 <div class="todo__actions">
                     <button type="button" id="clear-completed" class="todo__action">Clear completed</button>
                     <button type="button" id="clear-all" class="todo__action">Clear all</button>
                 </div>
             </footer>
         </section>
+
+        <p class="page__links"><a href="Lab 3 task.html">&larr; Back to Lab 3 &mdash; Calculator</a></p>
     </main>
 
     <script src="Lab 4 task.js"></script>

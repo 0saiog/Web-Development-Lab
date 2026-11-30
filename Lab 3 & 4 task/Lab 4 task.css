@@ -312,6 +312,22 @@ body {
     background-color: #f7f9ff;
 }
 
+.page__links {
+    margin: 16px 0 0;
+    font-size: 12px;
+    text-align: center;
+}
+
+.page__links a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.page__links a:hover,
+.page__links a:focus-visible {
+    text-decoration: underline;
+}
+
 @media (max-width: 460px) {
     body {
         padding: 20px 12px;
