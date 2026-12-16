@@ -11,12 +11,15 @@ CSE343 - Web Development course at ASU engineering.
 | Lab 5 | [Lab 5 task/](Lab%205%20task/index.html) | Movie Watchlist built with React: add and remove movies, star ratings, comment reviews, and emoji star summaries. |
 | Lab 7 | [Lab 8 task/lab 7/Frontend/mini-twitter/](Lab%208%20task/lab%207/Frontend/mini-twitter/) | Mini Twitter frontend built with React and Vite: create posts, view posts, and add comments. |
 | Lab 8 | [Lab 8 task/](Lab%208%20task/index.js) | Express REST API for posts and comments, with CORS, validation, and JSON body parsing. |
+| Lab 9 | [Lab 9 task/](Lab%209%20task/server.js) | Udemy-style Course Management API built with Express, Mongoose, MongoDB, and an Express Router, with full CRUD and automated endpoint tests. |
 
 ## Prerequisites
 
 - A modern browser for Labs 2-5.
 - Python 3 (or any static file server) to serve the static labs.
 - Node.js 18+ and npm for Labs 7 and 8.
+- Node.js 20.19+ and npm for Lab 9 (required by Mongoose 9 and the test runner dependency).
+- MongoDB (local or MongoDB Atlas) for Lab 9.
 - An internet connection for Lab 5, which loads React, ReactDOM, and Babel from a CDN.
 
 ## Running
@@ -79,6 +82,42 @@ The server runs at `http://localhost:3000`. Set the `PORT` environment variable 
 
 Invalid or incomplete request bodies return `400`. Unknown post IDs return `404`.
 
+### Lab 9 - Course Management API
+
+```bash
+cd "Lab 9 task"
+npm install
+```
+
+Create a `.env` file (see `.env.example`) with your MongoDB connection string:
+
+```bash
+MONGODB_URI=mongodb://127.0.0.1:27017/course_api
+PORT=3000
+```
+
+Then start the server and run the tests:
+
+```bash
+npm start
+npm test
+```
+
+See [Lab 9 task/README.md](Lab%209%20task/README.md) for the full API reference and sample requests.
+
+## Lab 9 API
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/` | API information |
+| POST | `/api/courses` | Create a course |
+| GET | `/api/courses` | List all courses |
+| GET | `/api/courses/:id` | Get a single course |
+| PUT | `/api/courses/:id` | Update a course |
+| DELETE | `/api/courses/:id` | Delete a course |
+
+A course has `title`, `description`, `instructor`, `price`, `category`, and `enrolledStudents` (default `0`). Invalid input returns `400` and unknown course IDs return `404`.
+
 ## Project structure
 
 ```text
@@ -100,6 +139,14 @@ Invalid or incomplete request bodies return `400`. Unknown post IDs return `404`
 │   ├── index.js
 │   ├── package.json
 │   └── lab 7/Frontend/mini-twitter/
+├── Lab 9 task/
+│   ├── models/Course.js
+│   ├── routes/courseRouter.js
+│   ├── tests/courseRoutes.test.js
+│   ├── .env.example
+│   ├── package.json
+│   ├── README.md
+│   └── server.js
 ├── .editorconfig
 ├── .gitignore
 └── README.md
@@ -111,3 +158,5 @@ Invalid or incomplete request bodies return `400`. Unknown post IDs return `404`
 - Lab 5 saves movies under the `cse343-lab5-movies` localStorage key.
 - Lab 8 stores posts and comments in memory, so data resets when the server restarts.
 - Lab 7 requires the Lab 8 server to be running to load or create posts.
+- Lab 9 stores courses in MongoDB using the `MONGODB_URI` from `.env`; keep `.env` out of git.
+- Lab 9 tests use an in-memory MongoDB instance, so they do not touch your real database.
