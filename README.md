@@ -123,6 +123,8 @@ docker compose up --build
 
 The CI workflow at `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `docker build` inside `Lab 10 task` on pushes and pull requests to `main`.
 
+Live deployment (Railway): <https://web-development-lab-production-1b74561e.up.railway.app> — health check at `/api/health`, courses at `/api/courses`.
+
 See [Lab 10 task/README.md](Lab%2010%20task/README.md) for the full API reference, environment variables, and sample requests.
 
 ## Lab 9 API

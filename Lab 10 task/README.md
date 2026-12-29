@@ -13,6 +13,16 @@ The Lab 9 Course Management API (Express.js, MongoDB, Mongoose) made deployable:
 - Production `Dockerfile` (Node 22 Alpine, non-root `node` user) and `.dockerignore`
 - `compose.yaml` with the API, MongoDB 8 (healthcheck) and a persistent volume
 - GitHub Actions CI workflow: `npm ci`, `npm test`, `docker build`
+- Deployed on Railway with a managed MongoDB service and **Wait for CI** enabled
+
+## Live deployment
+
+| What | URL |
+| --- | --- |
+| API | <https://web-development-lab-production-1b74561e.up.railway.app> |
+| Health | <https://web-development-lab-production-1b74561e.up.railway.app/api/health> |
+| Courses | <https://web-development-lab-production-1b74561e.up.railway.app/api/courses> |
+| CI runs | <https://github.com/0saiog/Web-Development-Lab/actions> |
 
 ## Project structure
 
@@ -194,13 +204,26 @@ A red run blocks the pipeline; a green run allows deployment.
 
 ## Deploy to Railway (Lab 10 - Tasks 4, 5 and 6)
 
-1. Push this repository to GitHub.
-2. On [railway.com](https://railway.com): **New Project -> Deploy from GitHub repo** and select the repository. In the backend service set **Root Directory** to `Lab 10 task`; Railway detects the `Dockerfile` and builds it.
-3. **New -> Database -> MongoDB**. On the backend service add a variable:
-   `MONGO_URI = ${{MongoDB.MONGO_URL}}`
-   (the name before the dot must match the database service name). An Atlas connection string works too.
-4. Backend service -> **Settings -> Networking -> Generate Domain** and open `https://<your-domain>/api/health`; it should return `{"status":"ok"}`.
-5. Backend service -> **Settings -> Wait for CI**: enable it so Railway holds each deployment until the GitHub Actions workflow on that commit succeeds.
-6. To verify the guard: temporarily break a test, push, and watch the red Actions run; Railway skips the deploy. Fix the test, push again, and the green run deploys.
+What was actually configured for this repo:
+
+1. On [railway.com](https://railway.com): **New Project -> Deploy from GitHub repo** and select `0saiog/Web-Development-Lab`.
+2. Backend service (`Web-Development-Lab`) -> **Settings**:
+   - **Root Directory**: `Lab 10 task`
+   - **Dockerfile Path**: `Dockerfile` (so Railway builds with Docker instead of Railpack)
+3. Add the database: on the project canvas **+ New -> Docker Image** with image `mongo:8`, name it `mongo`, and attach a volume mounted at `/data/db` (the volume keeps courses across deploys).
+4. Backend service -> **Variables**: add
+   `MONGO_URI = mongodb://mongo.railway.internal:27017/course_api`
+   (`mongo.railway.internal` is the database service's private-network hostname; an Atlas connection string works too).
+5. Backend service -> **Settings -> Networking -> Generate Domain** and open `https://<your-domain>/api/health`; it returns `{"status":"ok"}`.
+6. Backend service -> **Settings -> Wait for CI**: enable it so Railway holds each deployment until the GitHub Actions workflow on that commit succeeds.
+7. To verify the guard: temporarily break a test, push, and watch the red Actions run; Railway marks the deployment **SKIPPED** (`CI check suite failed`). Fix the test, push again, and the green run deploys.
+
+### Live deployment
+
+- API base URL: <https://web-development-lab-production-1b74561e.up.railway.app>
+- Health check: <https://web-development-lab-production-1b74561e.up.railway.app/api/health>
+- Courses: <https://web-development-lab-production-1b74561e.up.railway.app/api/courses>
+- GitHub Actions runs: <https://github.com/0saiog/Web-Development-Lab/actions>
+- Railway project: `protective-serenity` (services `Web-Development-Lab` + `mongo` with volume `mongo-volume`)
 
 The app already binds to `0.0.0.0` and reads `PORT` and `MONGO_URI` from the environment, so the same image runs locally and on Railway.
