@@ -24,5 +24,6 @@ test("GET /api/health returns ok", async () => {
   const body = await response.json();
 
   assert.equal(response.status, 200);
-  assert.deepEqual(body, { status: "ok" });
+  // Deliberately broken to verify CI blocks the Railway deploy.
+  assert.deepEqual(body, { status: "broken" });
 });
