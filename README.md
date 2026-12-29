@@ -12,7 +12,7 @@ CSE343 - Web Development course at ASU engineering.
 | Lab 7 | [Lab 8 task/lab 7/Frontend/mini-twitter/](Lab%208%20task/lab%207/Frontend/mini-twitter/) | Mini Twitter frontend built with React and Vite: create posts, view posts, and add comments. |
 | Lab 8 | [Lab 8 task/](Lab%208%20task/index.js) | Express REST API for posts and comments, with CORS, validation, and JSON body parsing. |
 | Lab 9 | [Lab 9 task/](Lab%209%20task/server.js) | Udemy-style Course Management API built with Express, Mongoose, MongoDB, and an Express Router, with full CRUD and automated endpoint tests. |
-| Lab 10 | [Lab 9 task/](Lab%209%20task/) | Dockerfile, Docker Compose (API + MongoDB 8), `/api/health` check, GitHub Actions CI, and Railway deployment for the Course Management API. |
+| Lab 10 | [Lab 10 task/](Lab%2010%20task/) | Dockerfile, Docker Compose (API + MongoDB 8), `/api/health` check, GitHub Actions CI, and Railway deployment, built on the Lab 9 Course Management API. |
 
 ## Prerequisites
 
@@ -107,10 +107,13 @@ npm test
 
 ### Lab 10 - Docker, Compose and CI
 
-The Lab 10 work lives in `Lab 9 task/` on top of the Course Management API (see `Lab 9 task/README.md` for the full walkthrough and Railway steps):
+The Lab 10 work lives in `Lab 10 task/` — a copy of the Lab 9 Course Management API extended for deployment (see `Lab 10 task/README.md` for the full walkthrough and Railway steps):
 
 ```bash
-cd "Lab 9 task"
+cd "Lab 10 task"
+npm install
+npm test
+
 docker build -t course-api .
 docker run -d --name course-api -p 5000:5000 -e MONGO_URI="mongodb://host.docker.internal:27017/course_api" course-api
 
@@ -118,9 +121,9 @@ docker run -d --name course-api -p 5000:5000 -e MONGO_URI="mongodb://host.docker
 docker compose up --build
 ```
 
-The CI workflow at `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `docker build` on pushes and pull requests to `main`.
+The CI workflow at `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `docker build` inside `Lab 10 task` on pushes and pull requests to `main`.
 
-See [Lab 9 task/README.md](Lab%209%20task/README.md) for the full API reference, environment variables, and sample requests.
+See [Lab 10 task/README.md](Lab%2010%20task/README.md) for the full API reference, environment variables, and sample requests.
 
 ## Lab 9 API
 
@@ -163,6 +166,14 @@ A course has `title`, `description`, `instructor`, `price`, `category`, and `enr
 │   ├── models/Course.js
 │   ├── routes/courseRouter.js
 │   ├── tests/courseRoutes.test.js
+│   ├── .env.example
+│   ├── package.json
+│   ├── README.md
+│   └── server.js
+├── Lab 10 task/
+│   ├── models/Course.js
+│   ├── routes/courseRouter.js
+│   ├── tests/courseRoutes.test.js
 │   ├── tests/health.test.js
 │   ├── .dockerignore
 │   ├── .env.example
@@ -184,5 +195,5 @@ A course has `title`, `description`, `instructor`, `price`, `category`, and `enr
 - Lab 7 requires the Lab 8 server to be running to load or create posts.
 - Lab 9 stores courses in MongoDB using the `MONGODB_URI` from `.env`; keep `.env` out of git.
 - Lab 9 tests use an in-memory MongoDB instance, so they do not touch your real database.
-- Lab 10 adds Docker, Docker Compose, the `/api/health` route, and CI/CD to `Lab 9 task/`; the server reads `PORT` (default `5000`) and `MONGO_URI` (or the Lab 9 `MONGODB_URI`) from the environment.
-- `Lab 9 task/.env` is ignored by both git and Docker; never commit real connection strings.
+- Lab 10 is a self-contained copy of the Lab 9 API in `Lab 10 task/` with Docker, Docker Compose, the `/api/health` route, and CI/CD added; its server reads `PORT` (default `5000`) and `MONGO_URI` (or the Lab 9 `MONGODB_URI`) from the environment.
+- `.env` files in `Lab 9 task/` and `Lab 10 task/` are ignored by both git and Docker; never commit real connection strings.

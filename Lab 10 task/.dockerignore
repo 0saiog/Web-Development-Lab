@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.github
+Dockerfile
+.dockerignore
+compose.yaml
+tests
+README.md
+Lab 9 Report.md

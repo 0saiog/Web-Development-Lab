@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: "Lab 9 task"
+        working-directory: "Lab 10 task"
     steps:
       - uses: actions/checkout@v6
 
@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: "Lab 9 task/package-lock.json"
+          cache-dependency-path: "Lab 10 task/package-lock.json"
 
       - name: Install dependencies
         run: npm ci
