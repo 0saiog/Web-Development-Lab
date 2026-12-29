@@ -1,15 +1,18 @@
-# Lab 9 Task - Course Management API
+# Lab 9 & 10 Task - Course Management API
 
-An Udemy-style backend for managing courses, built with Express.js, MongoDB, Mongoose, and Express Router.
+An Udemy-style backend for managing courses, built with Express.js, MongoDB, and Mongoose, then containerized with Docker, wired with Docker Compose, and deployed to Railway through GitHub Actions.
 
 ## Features
 
 - Mongoose `Course` model with validation and timestamps
-- CRUD endpoints for courses under `/api/courses`
+- CRUD endpoints for courses under `/api/courses` plus `GET /api/health`
 - Course routes separated into `routes/courseRouter.js`
 - `enrolledStudents` defaults to `0`
 - JSON validation and consistent error responses
-- Automated endpoint tests using Node's test runner and an in-memory MongoDB server
+- Automated tests with Node's test runner and an in-memory MongoDB server
+- Production `Dockerfile` (Node 22 Alpine, non-root `node` user) and `.dockerignore`
+- `compose.yaml` with the API, MongoDB 8 (healthcheck) and a persistent volume
+- GitHub Actions CI workflow: `npm ci`, `npm test`, `docker build`
 
 ## Project structure
 
@@ -20,67 +23,92 @@ Lab 9 task/
 ├── routes/
 │   └── courseRouter.js
 ├── tests/
-│   └── courseRoutes.test.js
+│   ├── courseRoutes.test.js
+│   └── health.test.js
+├── .dockerignore
 ├── .env.example
+├── compose.yaml
+├── Dockerfile
 ├── package.json
 ├── package-lock.json
 ├── README.md
 └── server.js
 ```
 
+The CI workflow lives at the repository root in `.github/workflows/ci.yml`.
+
 ## Requirements
 
 - Node.js 20.19+ and npm
-- A MongoDB connection string (local MongoDB or MongoDB Atlas)
+- Docker Desktop (for the Docker and Compose tasks)
+- A MongoDB connection string: local MongoDB, the Compose MongoDB service, or MongoDB Atlas
+- A GitHub and a Railway account for deployment
 
-## Setup
+## Environment variables
 
-1. Install dependencies:
+| Variable | Required | Description |
+| --- | --- | --- |
+| `PORT` | No | Port the API listens on. Defaults to `5000`. |
+| `MONGO_URI` | Yes (except local fallback) | MongoDB connection string. Docker Compose sets it automatically. |
+| `MONGODB_URI` | No | Lab 9 name for the same value; still accepted when `MONGO_URI` is not set. |
 
-   ```bash
-   npm install
-   ```
+Copy `.env.example` to `.env` and edit it for local `npm start`. `.env` is ignored by git and Docker, so secrets never enter the repository or the image:
 
-2. Create a `.env` file from `.env.example` and set your MongoDB URI:
+```bash
+MONGO_URI=mongodb://127.0.0.1:27017/course_api
+PORT=5000
+```
 
-   ```bash
-   MONGODB_URI=mongodb://127.0.0.1:27017/course_api
-   PORT=3000
-   ```
+## Run locally
 
-   For MongoDB Atlas, use your cluster URI instead, for example:
+```bash
+npm install
+npm start
+```
 
-   ```bash
-   MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/course_api?retryWrites=true&w=majority
-   ```
+For development with automatic restarts:
 
-3. Start the server:
+```bash
+npm run dev
+```
 
-   ```bash
-   npm start
-   ```
+The server listens on `http://localhost:5000` by default (or the `PORT` in `.env`).
 
-   For development with automatic restarts:
+## Run with Docker (Lab 10 - Task 1)
 
-   ```bash
-   npm run dev
-   ```
+```bash
+docker build -t course-api .
+docker run -d --name course-api -p 5000:5000 -e MONGO_URI="mongodb://host.docker.internal:27017/course_api" course-api
+```
 
-The server runs at `http://localhost:3000` by default. If `MONGODB_URI` is not set, it falls back to `mongodb://127.0.0.1:27017/course_api`.
+- The image reads `PORT` (default `5000`) and `MONGO_URI` from the environment at run time.
+- Inside a container `localhost` is the container itself. If MongoDB runs on your machine, use `host.docker.internal`; an Atlas URI works too.
+- Check it: `curl http://localhost:5000/api/health` returns `{"status":"ok"}`.
+
+## Run with Docker Compose (Lab 10 - Task 2)
+
+```bash
+docker compose up --build
+```
+
+- `api` is built from the local `Dockerfile` and published on `http://localhost:5000`.
+- `mongo` uses the official `mongo:8` image, stores data in the `mongo-data` volume, and is checked with `mongosh` before the API starts.
+- The API receives `MONGO_URI=mongodb://mongo:27017/course_api` over the Compose network.
+- Stop with `docker compose down` (add `-v` to also delete the database volume).
 
 ## API
 
-Base URL: `http://localhost:3000/api/courses`
+Base URL: `http://localhost:5000`
 
 | Method | Endpoint | Description | Success |
 | --- | --- | --- | --- |
+| GET | `/` | API information | `200 OK` |
+| GET | `/api/health` | Health check | `200 OK` with `{ "status": "ok" }` |
 | POST | `/api/courses` | Create a course | `201 Created` |
 | GET | `/api/courses` | List all courses | `200 OK` |
 | GET | `/api/courses/:id` | Get one course | `200 OK` |
 | PUT | `/api/courses/:id` | Update a course | `200 OK` |
 | DELETE | `/api/courses/:id` | Delete a course | `200 OK` |
-
-`GET /` returns basic API information.
 
 ### Course fields
 
@@ -124,20 +152,6 @@ Response (`201`):
 }
 ```
 
-### List all courses
-
-```http
-GET /api/courses
-```
-
-Returns an array of course documents.
-
-### Get one course
-
-```http
-GET /api/courses/<course-id>
-```
-
 ### Update a course
 
 ```http
@@ -150,26 +164,7 @@ Content-Type: application/json
 }
 ```
 
-Only the allowed course fields are updated. Provide at least one field. Validation rules still apply.
-
-### Delete a course
-
-```http
-DELETE /api/courses/<course-id>
-```
-
-Response (`200`):
-
-```json
-{
-  "message": "Course deleted successfully",
-  "course": {
-    "_id": "6750f5b2c1a2b3d4e5f60718",
-    "title": "The Complete Web Development Bootcamp",
-    "...": "remaining course fields"
-  }
-}
-```
+Only the allowed course fields are updated and at least one field is required.
 
 ### Error responses
 
@@ -177,27 +172,35 @@ Response (`200`):
 - `404` - course or route not found
 - `500` - unexpected server error
 
-Validation errors include details:
-
-```json
-{
-  "error": "Validation failed",
-  "details": ["Price cannot be negative"]
-}
-```
-
 ## Testing
 
 ```bash
 npm test
 ```
 
-The test suite starts the Express app against an in-memory MongoDB instance and covers:
+Runs both test files with Node's test runner: the health check (no database needed) and the full course suite against an in-memory MongoDB instance. `mongodb-memory-server` downloads a MongoDB binary the first time tests run, so the first run needs an internet connection.
 
-- Creating a course and checking the default `enrolledStudents` value
-- Listing all courses and fetching a single course
-- Updating and deleting courses
-- Invalid IDs, missing courses, invalid bodies, and malformed JSON
-- A full create-read-update-delete flow with sample data
+## CI/CD (Lab 10 - Task 5)
 
-`mongodb-memory-server` downloads a MongoDB binary the first time tests run, so the first test run needs an internet connection.
+`.github/workflows/ci.yml` runs on every push and pull request to `main`:
+
+1. Checkout the repository
+2. Set up Node 22 with npm caching
+3. `npm ci` inside `Lab 9 task`
+4. `npm test`
+5. `docker build -t course-api:ci .`
+
+A red run blocks the pipeline; a green run allows deployment.
+
+## Deploy to Railway (Lab 10 - Tasks 4, 5 and 6)
+
+1. Push this repository to GitHub.
+2. On [railway.com](https://railway.com): **New Project -> Deploy from GitHub repo** and select the repository. In the backend service set **Root Directory** to `Lab 9 task`; Railway detects the `Dockerfile` and builds it.
+3. **New -> Database -> MongoDB**. On the backend service add a variable:
+   `MONGO_URI = ${{MongoDB.MONGO_URL}}`
+   (the name before the dot must match the database service name). An Atlas connection string works too.
+4. Backend service -> **Settings -> Networking -> Generate Domain** and open `https://<your-domain>/api/health`; it should return `{"status":"ok"}`.
+5. Backend service -> **Settings -> Wait for CI**: enable it so Railway holds each deployment until the GitHub Actions workflow on that commit succeeds.
+6. To verify the guard: temporarily break a test, push, and watch the red Actions run; Railway skips the deploy. Fix the test, push again, and the green run deploys.
+
+The app already binds to `0.0.0.0` and reads `PORT` and `MONGO_URI` from the environment, so the same image runs locally and on Railway.
