@@ -12,7 +12,7 @@ CSE343 - Web Development course at ASU engineering.
 | Lab 7 | [Lab 8 task/lab 7/Frontend/mini-twitter/](Lab%208%20task/lab%207/Frontend/mini-twitter/) | Mini Twitter frontend built with React and Vite: create posts, view posts, and add comments. |
 | Lab 8 | [Lab 8 task/](Lab%208%20task/index.js) | Express REST API for posts and comments, with CORS, validation, and JSON body parsing. |
 | Lab 9 | [Lab 9 task/](Lab%209%20task/server.js) | Udemy-style Course Management API built with Express, Mongoose, MongoDB, and an Express Router, with full CRUD and automated endpoint tests. |
-| Lab 10 | [Lab 10 task/](Lab%2010%20task/) | Dockerfile, Docker Compose (API + MongoDB 8), `/api/health` check, GitHub Actions CI, and Railway deployment, built on the Lab 9 Course Management API. |
+| Lab 10 | [Lab 10 task/](Lab%2010%20task/) | Dockerfile, Docker Compose (API + MongoDB 8 + React client), `/api/health` check, GitHub Actions CI, and Railway deployment (API + bonus React frontend service) built on the Lab 9 Course Management API. |
 
 ## Prerequisites
 
@@ -105,9 +105,9 @@ npm start
 npm test
 ```
 
-### Lab 10 - Docker, Compose and CI
+### Lab 10 - Docker, Compose, CI and Railway (with bonus frontend)
 
-The Lab 10 work lives in `Lab 10 task/` — a copy of the Lab 9 Course Management API extended for deployment (see `Lab 10 task/README.md` for the full walkthrough and Railway steps):
+The Lab 10 work lives in `Lab 10 task/` — a copy of the Lab 9 Course Management API extended for deployment (see `Lab 10 task/README.md` for the full walkthrough and Railway steps). The bonus React frontend (`CourseHub`, React + Vite) lives in `Lab 10 task/client/`:
 
 ```bash
 cd "Lab 10 task"
@@ -117,13 +117,25 @@ npm test
 docker build -t course-api .
 docker run -d --name course-api -p 5000:5000 -e MONGO_URI="mongodb://host.docker.internal:27017/course_api" course-api
 
-# or run the API and MongoDB together
+# or run the API, MongoDB and the built React client together
 docker compose up --build
+
+# frontend development server (expects the API at VITE_API_URL, default http://localhost:5000)
+cd client
+npm install
+npm run dev
 ```
 
-The CI workflow at `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `docker build` inside `Lab 10 task` on pushes and pull requests to `main`.
+The CI workflow at `.github/workflows/ci.yml` runs two jobs on pushes and pull requests to `main`:
 
-Live deployment (Railway): <https://web-development-lab-production-1b74561e.up.railway.app> — health check at `/api/health`, courses at `/api/courses`.
+- **API** — `npm ci`, `npm test` (16 tests, including CORS) and `docker build` inside `Lab 10 task`
+- **Client** — `npm ci`, `npm run build` with `VITE_API_URL` and `docker build` inside `Lab 10 task/client`
+
+Live deployment (Railway project `protective-serenity`, same repo, two services):
+
+- Frontend (bonus): <https://coursehub-frontend-production.up.railway.app>
+- API: <https://web-development-lab-production-1b74561e.up.railway.app> — health check at `/api/health`, courses at `/api/courses`
+- The API allows the frontend origin through `CLIENT_URL`, and the frontend bakes `VITE_API_URL` in at build time.
 
 See [Lab 10 task/README.md](Lab%2010%20task/README.md) for the full API reference, environment variables, and sample requests.
 
@@ -173,8 +185,28 @@ A course has `title`, `description`, `instructor`, `price`, `category`, and `enr
 │   ├── README.md
 │   └── server.js
 ├── Lab 10 task/
+│   ├── client/
+│   │   ├── src/
+│   │   │   ├── components/
+│   │   │   │   ├── ConfirmDialog.jsx
+│   │   │   │   ├── CourseCard.jsx
+│   │   │   │   └── CourseFormModal.jsx
+│   │   │   ├── App.jsx
+│   │   │   ├── api.js
+│   │   │   ├── main.jsx
+│   │   │   └── styles.css
+│   │   ├── .dockerignore
+│   │   ├── .env.example
+│   │   ├── Dockerfile
+│   │   ├── index.html
+│   │   ├── nginx.conf.template
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   │   ├── README.md
+│   │   └── vite.config.js
 │   ├── models/Course.js
 │   ├── routes/courseRouter.js
+│   ├── tests/cors.test.js
 │   ├── tests/courseRoutes.test.js
 │   ├── tests/health.test.js
 │   ├── .dockerignore
@@ -197,5 +229,6 @@ A course has `title`, `description`, `instructor`, `price`, `category`, and `enr
 - Lab 7 requires the Lab 8 server to be running to load or create posts.
 - Lab 9 stores courses in MongoDB using the `MONGODB_URI` from `.env`; keep `.env` out of git.
 - Lab 9 tests use an in-memory MongoDB instance, so they do not touch your real database.
-- Lab 10 is a self-contained copy of the Lab 9 API in `Lab 10 task/` with Docker, Docker Compose, the `/api/health` route, and CI/CD added; its server reads `PORT` (default `5000`) and `MONGO_URI` (or the Lab 9 `MONGODB_URI`) from the environment.
+- Lab 10 is a self-contained copy of the Lab 9 API in `Lab 10 task/` with Docker, Docker Compose, the `/api/health` route, and CI/CD added; its server reads `PORT` (default `5000`), `MONGO_URI` (or the Lab 9 `MONGODB_URI`) and optional `CLIENT_URL` (comma-separated CORS origins) from the environment.
+- Lab 10 bonus: the React + Vite `CourseHub` frontend in `Lab 10 task/client/` consumes `/api/courses` and `/api/health` using `VITE_API_URL` (baked in at build time) and is deployed as a second Railway service from the same repo with root directory `Lab 10 task/client`.
 - `.env` files in `Lab 9 task/` and `Lab 10 task/` are ignored by both git and Docker; never commit real connection strings.

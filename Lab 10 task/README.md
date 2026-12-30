@@ -1,6 +1,6 @@
 # Lab 10 Task - Course Management API (Docker, Compose, CI/CD)
 
-The Lab 9 Course Management API (Express.js, MongoDB, Mongoose) made deployable: containerized with Docker, wired with Docker Compose, checked by a health test, and shipped to Railway through GitHub Actions.
+The Lab 9 Course Management API (Express.js, MongoDB, Mongoose) made deployable: containerized with Docker, wired with Docker Compose, checked by tests, shipped to Railway through GitHub Actions, and paired with a bonus React frontend deployed as a second Railway service.
 
 ## Features
 
@@ -9,16 +9,19 @@ The Lab 9 Course Management API (Express.js, MongoDB, Mongoose) made deployable:
 - Course routes separated into `routes/courseRouter.js`
 - `enrolledStudents` defaults to `0`
 - JSON validation and consistent error responses
-- Automated tests with Node's test runner and an in-memory MongoDB server
+- CORS allow-list configured with `CLIENT_URL` (comma-separated origins; any origin when unset)
+- Automated tests with Node's test runner and an in-memory MongoDB server (16 tests, including CORS)
 - Production `Dockerfile` (Node 22 Alpine, non-root `node` user) and `.dockerignore`
-- `compose.yaml` with the API, MongoDB 8 (healthcheck) and a persistent volume
-- GitHub Actions CI workflow: `npm ci`, `npm test`, `docker build`
+- `compose.yaml` with the API, MongoDB 8 (healthcheck), a persistent volume, and the built React client
+- GitHub Actions CI workflow: API tests + Docker build and client build + Docker build
 - Deployed on Railway with a managed MongoDB service and **Wait for CI** enabled
+- **Bonus:** React + Vite `CourseHub` frontend in `client/` deployed as a second Railway service from the same repository
 
 ## Live deployment
 
 | What | URL |
 | --- | --- |
+| Frontend (bonus) | <https://coursehub-frontend-production.up.railway.app> |
 | API | <https://web-development-lab-production-1b74561e.up.railway.app> |
 | Health | <https://web-development-lab-production-1b74561e.up.railway.app/api/health> |
 | Courses | <https://web-development-lab-production-1b74561e.up.railway.app/api/courses> |
@@ -28,11 +31,31 @@ The Lab 9 Course Management API (Express.js, MongoDB, Mongoose) made deployable:
 
 ```text
 Lab 10 task/
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ConfirmDialog.jsx
+│   │   │   ├── CourseCard.jsx
+│   │   │   └── CourseFormModal.jsx
+│   │   ├── App.jsx
+│   │   ├── api.js
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   ├── .dockerignore
+│   ├── .env.example
+│   ├── Dockerfile
+│   ├── index.html
+│   ├── nginx.conf.template
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── README.md
+│   └── vite.config.js
 ├── models/
 │   └── Course.js
 ├── routes/
 │   └── courseRouter.js
 ├── tests/
+│   ├── cors.test.js
 │   ├── courseRoutes.test.js
 │   └── health.test.js
 ├── .dockerignore
@@ -56,17 +79,27 @@ The CI workflow lives at the repository root in `.github/workflows/ci.yml`.
 
 ## Environment variables
 
+### API
+
 | Variable | Required | Description |
 | --- | --- | --- |
 | `PORT` | No | Port the API listens on. Defaults to `5000`. |
 | `MONGO_URI` | Yes (except local fallback) | MongoDB connection string. Docker Compose sets it automatically. |
 | `MONGODB_URI` | No | Lab 9 name for the same value; still accepted when `MONGO_URI` is not set. |
+| `CLIENT_URL` | No | Browser origin(s) allowed by CORS, comma-separated (e.g. `https://your-frontend.up.railway.app`). Trailing slashes are ignored. When unset, any origin is allowed (handy for local development). |
+
+### Frontend (`client/`)
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `VITE_API_URL` | Recommended | Public base URL of the API (no trailing slash), e.g. `https://web-development-lab-production-1b74561e.up.railway.app`. Defaults to `http://localhost:5000`. Vite bakes `VITE_*` variables into the bundle at **build time**, so set it before `npm run build` (or as a Railway service variable before the frontend deploys). |
 
 Copy `.env.example` to `.env` and edit it for local `npm start`. `.env` is ignored by git and Docker, so secrets never enter the repository or the image:
 
 ```bash
 MONGO_URI=mongodb://127.0.0.1:27017/course_api
 PORT=5000
+CLIENT_URL=http://localhost:5173
 ```
 
 ## Run locally
@@ -83,6 +116,21 @@ npm run dev
 ```
 
 The server listens on `http://localhost:5000` by default (or the `PORT` in `.env`).
+
+### Run the React frontend locally (bonus)
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Vite serves CourseHub at `http://localhost:5173` and calls `VITE_API_URL` (default `http://localhost:5000`). The API's default `CLIENT_URL=http://localhost:5173` allows that origin. To build the static bundle:
+
+```bash
+npm run build      # outputs client/dist
+npm run preview    # serves the production build locally
+```
 
 ## Run with Docker (Lab 10 - Task 1)
 
@@ -102,9 +150,18 @@ docker compose up --build
 ```
 
 - `api` is built from the local `Dockerfile` and published on `http://localhost:5000`.
+- `client` is built from `client/Dockerfile` (Node 22 build + nginx runtime) with `VITE_API_URL=http://localhost:5000` and published on `http://localhost:5173`.
 - `mongo` uses the official `mongo:8` image, stores data in the `mongo-data` volume, and is checked with `mongosh` before the API starts.
-- The API receives `MONGO_URI=mongodb://mongo:27017/course_api` over the Compose network.
+- The API receives `MONGO_URI=mongodb://mongo:27017/course_api` and `CLIENT_URL=http://localhost:5173` over the Compose network.
 - Stop with `docker compose down` (add `-v` to also delete the database volume).
+
+To build the frontend image on its own:
+
+```bash
+cd client
+docker build --build-arg VITE_API_URL=http://localhost:5000 -t course-client .
+docker run -d --name course-client -p 5173:8080 course-client
+```
 
 ## API
 
@@ -188,11 +245,13 @@ Only the allowed course fields are updated and at least one field is required.
 npm test
 ```
 
-Runs both test files with Node's test runner: the health check (no database needed) and the full course suite against an in-memory MongoDB instance. `mongodb-memory-server` downloads a MongoDB binary the first time tests run, so the first run needs an internet connection.
+Runs all three test files with Node's test runner: the health check (no database needed), the full course CRUD suite against an in-memory MongoDB instance, and the CORS allow-list tests (allowed origin, multiple origins, blocked origin, and preflight). `mongodb-memory-server` downloads a MongoDB binary the first time tests run, so the first run needs an internet connection.
 
 ## CI/CD (Lab 10 - Task 5)
 
-`.github/workflows/ci.yml` runs on every push and pull request to `main`:
+`.github/workflows/ci.yml` runs on every push and pull request to `main` and has two jobs:
+
+**API - test and build Docker image** (working directory `Lab 10 task`)
 
 1. Checkout the repository
 2. Set up Node 22 with npm caching
@@ -200,7 +259,15 @@ Runs both test files with Node's test runner: the health check (no database need
 4. `npm test`
 5. `docker build -t course-api:ci .`
 
-A red run blocks the pipeline; a green run allows deployment.
+**Client - build React app and Docker image** (working directory `Lab 10 task/client`)
+
+1. Checkout the repository
+2. Set up Node 22 with npm caching
+3. `npm ci` inside `Lab 10 task/client`
+4. `npm run build` with `VITE_API_URL` set to the deployed API URL
+5. `docker build --build-arg VITE_API_URL=... -t course-client:ci .`
+
+A red run blocks the pipeline; a green run allows deployment. Both Railway services wait for CI before deploying.
 
 ## Deploy to Railway (Lab 10 - Tasks 4, 5 and 6)
 
@@ -223,7 +290,30 @@ What was actually configured for this repo:
 - API base URL: <https://web-development-lab-production-1b74561e.up.railway.app>
 - Health check: <https://web-development-lab-production-1b74561e.up.railway.app/api/health>
 - Courses: <https://web-development-lab-production-1b74561e.up.railway.app/api/courses>
+- Frontend (bonus): <https://coursehub-frontend-production.up.railway.app>
 - GitHub Actions runs: <https://github.com/0saiog/Web-Development-Lab/actions>
-- Railway project: `protective-serenity` (services `Web-Development-Lab` + `mongo` with volume `mongo-volume`)
+- Railway project: `protective-serenity` (services `Web-Development-Lab`, `CourseHub-Frontend`, and `mongo` with volume `mongo-volume`)
+- Backend variables: `MONGO_URI`, `CLIENT_URL=https://coursehub-frontend-production.up.railway.app`
+- Frontend variable: `VITE_API_URL=https://web-development-lab-production-1b74561e.up.railway.app`
 
-The app already binds to `0.0.0.0` and reads `PORT` and `MONGO_URI` from the environment, so the same image runs locally and on Railway.
+The app already binds to `0.0.0.0` and reads `PORT`, `MONGO_URI`, and `CLIENT_URL` from the environment, so the same image runs locally and on Railway.
+
+## Bonus: deploy the React frontend as a second Railway service
+
+The frontend is a separate Vite project in `client/` (React 18 + Vite 5). Its production `Dockerfile` builds the static bundle with Node 22 and serves `dist/` with nginx on Railway's `PORT` (`nginx.conf.template` listens on `${PORT}` and adds SPA fallback + asset caching).
+
+What was configured on Railway in the same project (`protective-serenity`) and environment (`production`):
+
+1. **+ New -> GitHub Repo** -> `0saiog/Web-Development-Lab` (same repository as the API). Name the service `CourseHub-Frontend`.
+2. **Settings -> Source -> Root Directory**: `Lab 10 task/client`.
+3. **Settings -> Build**: Dockerfile path `Dockerfile` (the service detects and builds `client/Dockerfile`). The image build takes `VITE_API_URL` as a build arg from Railway service variables.
+4. **Variables**: add `VITE_API_URL = https://web-development-lab-production-1b74561e.up.railway.app` **before** the first successful build, because Vite bakes `VITE_*` values into the static JS at build time.
+5. **Settings -> Networking -> Generate Domain**: `https://coursehub-frontend-production.up.railway.app`.
+6. **Wait for CI**: the deployment trigger for this service has `checkSuites: true`, so it deploys only after the GitHub Actions workflow passes for the pushed commit.
+7. Back on the backend service, set **Variables** -> `CLIENT_URL = https://coursehub-frontend-production.up.railway.app` and redeploy. The API then returns `Access-Control-Allow-Origin: https://coursehub-frontend-production.up.railway.app` for the frontend's requests (and still blocks other origins).
+
+Verification:
+
+- `https://coursehub-frontend-production.up.railway.app` serves the React app over HTTPS and its built JS bundle contains the Railway API URL.
+- The UI shows **API online**, lists courses from MongoDB, and creates/edits/deletes courses through the live API.
+- `curl -H "Origin: https://coursehub-frontend-production.up.railway.app" https://web-development-lab-production-1b74561e.up.railway.app/api/health` returns the matching `Access-Control-Allow-Origin` header; an unlisted origin gets no CORS header.
