@@ -12,8 +12,25 @@ const MONGODB_URI =
   process.env.MONGODB_URI ||
   "mongodb://127.0.0.1:27017/course_api";
 
+// Browser origins allowed to call the API. Set CLIENT_URL to the frontend URL
+// on Railway (comma-separate several origins). When unset, any origin is allowed.
+const CLIENT_ORIGINS = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 app.disable("x-powered-by");
-app.use(cors());
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Requests without an Origin header (curl, health checks) are always allowed.
+      if (!origin || CLIENT_ORIGINS.length === 0) {
+        return callback(null, true);
+      }
+      return callback(null, CLIENT_ORIGINS.includes(origin.replace(/\/+$/, "")));
+    }
+  })
+);
 app.use(express.json());
 
 app.get("/", (req, res) => {
